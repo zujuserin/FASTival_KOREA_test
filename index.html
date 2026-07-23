@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>K-Festival Map | Discover Local Korea</title>
+  
+  <!-- Google Fonts: Outfit for dynamic modern branding, Inter for UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Leaflet Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  
+  <!-- Custom CSS (Vibrant Oasis Theme) -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  
+  <div class="app-container">
+    <!-- Sidebar for Navigation & Info -->
+    <aside class="sidebar">
+      <header class="sidebar-header">
+        <div class="logo-row">
+          <div class="logo">
+            <svg class="logo-icon" viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <h1>K-Festival <span class="accent">Map</span></h1>
+          </div>
+          
+          <!-- Language Selector Grid -->
+          <div class="lang-selector" id="lang-selector">
+            <button class="lang-btn active" data-lang="en">EN</button>
+            <button class="lang-btn" data-lang="ko">KO</button>
+            <button class="lang-btn" data-lang="ja">JA</button>
+            <button class="lang-btn" data-lang="zh">ZH</button>
+            <button class="lang-btn" data-lang="es">ES</button>
+          </div>
+        </div>
+        <p class="tagline" data-i18n="tagline">Explore vibrant Korean local cultures & festivals</p>
+      </header>
+
+      <!-- Category Filter -->
+      <section class="filter-section">
+        <h3 class="section-title" data-i18n="title-categories">Categories</h3>
+        <div class="category-filters" id="category-filters">
+          <button class="filter-btn active" data-category="culture" style="--cat-color: #FF5A5F;">
+            <span class="dot"></span> <span data-i18n="cat-culture">Culture</span>
+          </button>
+          <button class="filter-btn active" data-category="food" style="--cat-color: #FF9F1C;">
+            <span class="dot"></span> <span data-i18n="cat-food">Food</span>
+          </button>
+          <button class="filter-btn active" data-category="nature" style="--cat-color: #2EC4B6;">
+            <span class="dot"></span> <span data-i18n="cat-nature">Nature</span>
+          </button>
+          <button class="filter-btn active" data-category="music" style="--cat-color: #9b5de5;">
+            <span class="dot"></span> <span data-i18n="cat-music">Music/Art</span>
+          </button>
+          <button class="filter-btn active" data-category="seasonal" style="--cat-color: #00bbf9;">
+            <span class="dot"></span> <span data-i18n="cat-seasonal">Winter/Special</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Sidebar View Tabs -->
+      <div class="sidebar-tabs">
+        <button class="tab-btn active" id="tab-all" data-tab="all">
+          <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+          <span data-i18n="tab-all">All Festivals</span>
+        </button>
+        <button class="tab-btn" id="tab-saved" data-tab="saved">
+          <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+          <span data-i18n="tab-saved">My Saved</span>
+        </button>
+        <button class="tab-btn" id="tab-reviews" data-tab="reviews" style="display: none;">
+          <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          <span data-i18n="tab-reviews">Detail & Reviews</span>
+        </button>
+      </div>
+
+      <!-- Dynamic Festival List -->
+      <section class="list-section">
+        <div class="list-header">
+          <h3 class="section-title" id="list-title-translated">
+            <!-- Populated dynamically via JS: "Festivals in October" / "10월의 축제" etc. -->
+            Festivals in <span id="current-month-text" class="accent-text">October</span>
+          </h3>
+          <span class="count-badge" id="festival-count">0</span>
+        </div>
+
+        <!-- Share Saved List Button (Visible only on Saved tab) -->
+        <div class="share-list-container" id="share-list-container" style="display: none;">
+          <button class="btn btn-secondary share-btn" id="share-list-btn">
+            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+            <span data-i18n="btn-share-list">Share Saved List</span>
+          </button>
+        </div>
+        
+        <!-- Search bar -->
+        <div class="search-box" id="search-box-container">
+          <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="search-input" data-i18n-placeholder="search-placeholder" placeholder="Search festivals by name or place...">
+        </div>
+
+        <div class="festival-list-container" id="festival-list">
+          <!-- Dynamically filled with javascript -->
+          <div class="empty-state">
+            <p data-i18n="empty-state">No festivals found for this month.</p>
+          </div>
+        </div>
+
+        <!-- Festival Detail & Reviews Panel -->
+        <div class="festival-detail-panel" id="festival-detail-panel" style="display: none;">
+          <!-- Dynamically filled with javascript when a festival card is clicked -->
+        </div>
+      </section>
+
+      <footer class="sidebar-footer">
+        <button class="btn btn-primary" id="open-admin-btn">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span data-i18n="btn-add-festival">Add New Festival (Admin)</span>
+        </button>
+      </footer>
+    </aside>
+
+    <!-- Main Map View -->
+    <main class="map-view">
+      <div id="map"></div>
+
+      <!-- Bottom Floating Month Selector -->
+      <div class="month-selector-wrapper">
+        <div class="month-selector" id="month-selector">
+          <!-- Month labels will be translated in app.js -->
+          <button class="month-btn" data-month="1">Jan</button>
+          <button class="month-btn" data-month="2">Feb</button>
+          <button class="month-btn" data-month="3">Mar</button>
+          <button class="month-btn" data-month="4">Apr</button>
+          <button class="month-btn" data-month="5">May</button>
+          <button class="month-btn" data-month="6">Jun</button>
+          <button class="month-btn" data-month="7">Jul</button>
+          <button class="month-btn" data-month="8">Aug</button>
+          <button class="month-btn" data-month="9">Sep</button>
+          <button class="month-btn active" data-month="10">Oct</button>
+          <button class="month-btn" data-month="11">Nov</button>
+          <button class="month-btn" data-month="12">Dec</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Admin Modal -->
+  <div class="modal-backdrop" id="admin-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 data-i18n="modal-title">Add Local Festival</h2>
+        <button class="close-btn" id="close-admin-btn">&times;</button>
+      </div>
+      <form id="admin-form" class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fest-name"><span data-i18n="lbl-name">Festival Name (English) *</span></label>
+            <input type="text" id="fest-name" required placeholder="e.g., Jinju Yudeung Festival">
+          </div>
+          <div class="form-group">
+            <label for="fest-name-ko"><span data-i18n="lbl-name-ko">Festival Name (Korean)</span></label>
+            <input type="text" id="fest-name-ko" placeholder="e.g., 진주남강유등축제">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fest-period"><span data-i18n="lbl-period">Period Detail *</span></label>
+            <input type="text" id="fest-period" required placeholder="e.g., October 5 - October 20">
+          </div>
+          <div class="form-group">
+            <label><span data-i18n="lbl-months">Holding Months (Select all that apply) *</span></label>
+            <div class="months-checkbox-grid" id="months-checkbox-grid">
+              <!-- Grid values will be rendered/translated in app.js -->
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fest-location"><span data-i18n="lbl-location">Location Address (English) *</span></label>
+            <input type="text" id="fest-location" required placeholder="e.g., Yeouido Hangang Park, Seoul">
+          </div>
+          <div class="form-group">
+            <label for="fest-category"><span data-i18n="lbl-category">Category *</span></label>
+            <select id="fest-category" required>
+              <!-- Categories option translation handles manually in JS or dynamically -->
+              <option value="culture" data-i18n="opt-culture">Culture (Heritage & Traditional)</option>
+              <option value="food" data-i18n="opt-food">Food (Local Gastronomy)</option>
+              <option value="nature" data-i18n="opt-nature">Nature (Scenic & Flowers)</option>
+              <option value="music" data-i18n="opt-music">Music/Art (Concerts & Performance)</option>
+              <option value="seasonal" data-i18n="opt-seasonal">Winter/Special (Seasonal Activity)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fest-lat"><span data-i18n="lbl-lat">Latitude *</span></label>
+            <input type="number" step="any" id="fest-lat" required placeholder="e.g., 37.5268">
+          </div>
+          <div class="form-group">
+            <label for="fest-lng"><span data-i18n="lbl-lng">Longitude *</span></label>
+            <input type="number" step="any" id="fest-lng" required placeholder="e.g., 126.9333">
+          </div>
+        </div>
+        
+        <div class="form-info-tip">
+          <p>💡 <strong data-i18n="tip-title">Tip:</strong> <span data-i18n="tip-body">Click on the map to automatically pick Latitude/Longitude coordinates before opening this modal, or fill them manually.</span></p>
+        </div>
+
+        <div class="form-group">
+          <label for="fest-desc"><span data-i18n="lbl-desc">Description (English) *</span></label>
+          <textarea id="fest-desc" rows="3" required placeholder="Short exciting description of the festival for foreign visitors..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancel-admin-btn" data-i18n="btn-cancel">Cancel</button>
+          <button type="submit" class="btn btn-submit" data-i18n="btn-save">Save Festival</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Leaflet Map JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  
+  <!-- Seed Data & Main Logic -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
